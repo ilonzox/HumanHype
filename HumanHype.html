@@ -1,0 +1,1497 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>HumanHelp: Новогодняя смена Хуман Хайп</title>
+<style>
+  :root {
+    --bg: #111622; --panel: #1b2232; --panel-2: #242d40;
+    --gold: #e5c158; --accent: #a8c7fa; --accent-text: #062e6f;
+    --text: #e3e8f0; --muted: #9aa5b8; --border: rgba(255,255,255,0.12);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg); color: var(--text); min-height: 100vh;
+    display: flex; justify-content: center;
+  }
+  .app {
+    position: relative; width: 100%; max-width: 460px; min-height: 100vh;
+    background: var(--panel); display: flex; flex-direction: column;
+    padding-bottom: 28px; overflow-x: hidden;
+  }
+  .sound-btn {
+    position: absolute; top: 12px; right: 12px; z-index: 20;
+    background: rgba(24,32,50,0.85); backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(229,193,88,0.45); color: #fff;
+    border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 600;
+    display: flex; align-items: center; gap: 5px; cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+  }
+  .sound-btn:active { transform: scale(0.96); }
+
+  .anticafe-toast {
+    position: fixed; top: 10px; left: 50%; transform: translate(-50%,-150%);
+    width: calc(100% - 20px); max-width: 440px;
+    background: rgba(22,30,48,0.97); backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1.5px solid rgba(229,193,88,0.65); border-radius: 18px;
+    padding: 11px 13px; display: flex; align-items: flex-start; gap: 10px;
+    box-shadow: 0 14px 34px rgba(0,0,0,0.65); z-index: 100;
+    transition: transform 0.35s cubic-bezier(0.22,1,0.36,1), opacity 0.3s ease;
+    opacity: 0;
+  }
+  .anticafe-toast.show { transform: translate(-50%,0); opacity: 1; }
+  .toast-ava {
+    width: 38px; height: 38px; border-radius: 50%; overflow: hidden;
+    flex-shrink: 0; border: 1.5px solid var(--gold);
+  }
+  .toast-ava svg { width: 100%; height: 100%; display: block; }
+  .toast-body { flex: 1; min-width: 0; }
+  .toast-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px; }
+  .toast-chat {
+    font-size: 10.5px; font-weight: 700; color: var(--gold);
+    text-transform: uppercase; letter-spacing: 0.04em;
+  }
+  .toast-close { font-size: 13px; color: var(--muted); background: none; border: none; padding: 0 4px; cursor: pointer; }
+  .toast-sender { font-size: 13px; font-weight: 700; color: #fff; margin-bottom: 2px; }
+  .toast-msg { font-size: 13px; line-height: 1.38; color: #e2e8f0; margin-bottom: 7px; }
+  .reactions-row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .react-btn {
+    background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 999px; padding: 3px 9px; font-size: 12.5px; color: #fff;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+    transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+  }
+  .react-btn:active { transform: scale(0.92); }
+  .react-btn.picked {
+    background: rgba(229,193,88,0.25); border-color: var(--gold);
+    color: #fef08a; font-weight: 700;
+  }
+
+  .snow-layer {
+    position: fixed; inset: 0; pointer-events: none; z-index: 5; overflow: hidden;
+  }
+  .snowflake {
+    position: absolute; top: -10px; color: #fff; opacity: 0.55;
+    font-size: 12px; animation: snowFall linear infinite;
+    will-change: transform;
+  }
+  @keyframes snowFall {
+    0% { transform: translateY(-10px) translateX(0) rotate(0deg); }
+    100% { transform: translateY(105vh) translateX(20px) rotate(360deg); }
+  }
+  .garland {
+    position: absolute; top: 0; left: 0; right: 0; height: 26px;
+    pointer-events: none; z-index: 6;
+    background-image:
+      radial-gradient(circle at 10% 40%, #f87171 0 4px, transparent 5px),
+      radial-gradient(circle at 25% 60%, #fbbf24 0 4px, transparent 5px),
+      radial-gradient(circle at 40% 40%, #34d399 0 4px, transparent 5px),
+      radial-gradient(circle at 55% 60%, #38bdf8 0 4px, transparent 5px),
+      radial-gradient(circle at 70% 40%, #f87171 0 4px, transparent 5px),
+      radial-gradient(circle at 85% 60%, #fbbf24 0 4px, transparent 5px);
+    background-repeat: no-repeat;
+    opacity: 0.85;
+  }
+
+  .hero-stage {
+    position: relative; width: 100%; height: 255px;
+    background: radial-gradient(circle at 50% 45%, #1d2744 0%, #101626 100%);
+    overflow: hidden; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    border-bottom: 1px solid var(--border);
+  }
+  .hero-stage svg.bg-decor { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .portrait-ring {
+    position: relative; z-index: 2; width: 146px; height: 146px; border-radius: 50%;
+    border: 3px solid var(--gold); background: #172036;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 0 28px rgba(229,193,88,0.18);
+  }
+  .portrait-ring svg { width: 138px; height: 138px; border-radius: 50%; display: block; }
+  .name-ribbon {
+    position: relative; z-index: 3; margin-top: -16px; background: #182032;
+    border: 1.5px solid var(--gold); color: #fff; font-size: 15px; font-weight: 700;
+    padding: 5px 28px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+  }
+
+  .hud-row {
+    display: grid; grid-template-columns: repeat(3,1fr); text-align: center;
+    padding: 14px 12px; border-bottom: 1px solid var(--border);
+  }
+  .hud-lbl { font-size: 12px; color: var(--muted); margin-bottom: 3px; }
+  .hud-val { font-size: 15px; font-weight: 700; color: #fff; }
+
+  .content { padding: 16px 18px 0; display: flex; flex-direction: column; flex: 1; }
+  .pills-row {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 8px; margin-bottom: 16px;
+  }
+  .pill {
+    background: var(--panel-2); border: 1px solid var(--border); color: var(--text);
+    font-size: 12.5px; font-weight: 600; padding: 6px 14px; border-radius: 999px;
+  }
+  .pill-status { color: #f8fafc; }
+
+  .select-label { font-size: 14px; color: var(--muted); margin-bottom: 8px; }
+  .select-box { position: relative; margin-bottom: 16px; }
+  select {
+    width: 100%; appearance: none; background: var(--panel);
+    border: 1.5px solid #4b5563; border-radius: 12px; color: #fff;
+    font-size: 15.5px; font-weight: 600; padding: 13px 40px 13px 14px;
+    outline: none; cursor: pointer;
+  }
+  select:focus { border-color: var(--accent); }
+  .select-arrow {
+    position: absolute; right: 15px; top: 50%; transform: translateY(-50%);
+    color: var(--muted); pointer-events: none; font-size: 12px;
+  }
+
+  .quick-avatars {
+    display: grid; grid-template-columns: repeat(5,1fr);
+    gap: 8px; margin-bottom: 18px;
+  }
+  .mini-pick {
+    background: var(--panel-2); border: 1.5px solid transparent;
+    border-radius: 12px; padding: 4px 2px 5px; text-align: center; cursor: pointer;
+  }
+  .mini-pick.active { border-color: var(--gold); background: #28334a; }
+  .mini-pick svg { width: 38px; height: 38px; border-radius: 50%; display: block; margin: 0 auto 2px; }
+  .mini-pick span {
+    display: block; font-size: 10px; color: var(--text);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+
+  .main-btn {
+    width: 100%; background: var(--accent); color: var(--accent-text);
+    border: none; border-radius: 999px; padding: 15px 18px;
+    font-size: 15.5px; font-weight: 700; cursor: pointer;
+    transition: opacity 0.15s ease, transform 0.12s ease;
+  }
+  .main-btn:active { transform: scale(0.98); opacity: 0.92; }
+
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  .scene-card {
+    background: var(--panel-2); border: 1px solid var(--border);
+    border-radius: 16px; padding: 16px; margin-bottom: 14px;
+  }
+  .scene-tag {
+    font-size: 11.5px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.05em; color: var(--gold); margin-bottom: 8px;
+  }
+  .scene-text { font-size: 14.5px; line-height: 1.55; color: #e2e8f0; }
+  .scene-text p + p { margin-top: 9px; }
+  .ticket-quote {
+    margin-top: 12px; background: rgba(15,20,32,0.78);
+    border-left: 3px solid #f87171; padding: 11px 12px;
+    border-radius: 0 10px 10px 0; font-size: 13.5px; color: #cbd5e1; line-height: 1.48;
+  }
+  .ticket-src {
+    display: block; font-size: 11px; font-weight: 700;
+    color: #f87171; text-transform: uppercase; margin-bottom: 5px;
+  }
+
+  .anticafe-card {
+    background: rgba(229,193,88,0.1); border: 1px solid rgba(229,193,88,0.35);
+    border-radius: 14px; padding: 11px 13px; margin-bottom: 14px;
+    display: flex; align-items: flex-start; gap: 10px;
+  }
+  .anticafe-ava {
+    width: 36px; height: 36px; border-radius: 50%; overflow: hidden;
+    flex-shrink: 0; border: 1.5px solid var(--gold);
+  }
+  .anticafe-ava svg { width: 100%; height: 100%; display: block; }
+  .anticafe-content { flex: 1; min-width: 0; }
+  .anticafe-header {
+    font-size: 11px; font-weight: 700; color: var(--gold);
+    margin-bottom: 3px; display: flex; justify-content: space-between;
+  }
+  .anticafe-text { font-size: 13px; color: #f1f5f9; line-height: 1.4; margin-bottom: 7px; }
+
+  .choices { display: flex; flex-direction: column; gap: 10px; }
+  .choice-btn {
+    background: var(--panel-2); border: 1px solid rgba(168,199,250,0.35);
+    color: #fff; text-align: left; padding: 13px 14px; border-radius: 14px;
+    font-size: 14px; line-height: 1.45; cursor: pointer;
+  }
+  .choice-btn:active { background: #2e3a52; }
+  .feedback-box {
+    background: rgba(16,185,129,0.15); border: 1px solid rgba(16,185,129,0.45);
+    color: #a7f3d0; border-radius: 14px; padding: 13px 14px;
+    font-size: 13.5px; line-height: 1.48; margin-bottom: 12px;
+  }
+  .ghost-btn {
+    width: 100%; background: transparent; border: 1px solid var(--border);
+    color: var(--muted); border-radius: 999px; padding: 11px;
+    font-size: 13.5px; font-weight: 600; cursor: pointer; margin-top: 10px;
+  }
+
+  .mg-overlay {
+    position: fixed; inset: 0; z-index: 200;
+    background: rgba(10, 14, 24, 0.97);
+    display: none; flex-direction: column;
+    align-items: center; justify-content: center; padding: 18px;
+  }
+  .mg-overlay.show { display: flex; }
+  .mg-panel {
+    width: 100%; max-width: 420px;
+    background: var(--panel-2);
+    border: 1.5px solid rgba(229,193,88,0.5);
+    border-radius: 20px; padding: 16px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.7);
+  }
+  .mg-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .mg-head-title { font-size: 14px; font-weight: 800; color: var(--gold); }
+  .mg-head-progress { font-size: 12px; font-weight: 700; color: var(--muted); }
+  .mg-intro {
+    background: rgba(168,199,250,0.12); border: 1px solid rgba(168,199,250,0.4);
+    border-radius: 12px; padding: 10px 12px; margin-bottom: 12px;
+    font-size: 12.5px; color: #dbeafe; line-height: 1.45;
+  }
+  .mg-status { font-size: 12px; color: var(--muted); margin-bottom: 10px; text-align: center; }
+
+  .match-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; margin-bottom: 10px; }
+  .match-cell {
+    aspect-ratio: 1; background: #1a2130; border: 1.5px solid rgba(255,255,255,0.1);
+    border-radius: 12px; display: flex; align-items: center; justify-content: center;
+    cursor: pointer; overflow: hidden;
+    transition: transform 0.12s ease, border-color 0.15s ease;
+  }
+  .match-cell:active { transform: scale(0.94); }
+  .match-cell svg { width: 86%; height: 86%; border-radius: 50%; display: block; }
+  .match-cell.wrong { animation: shake 0.3s ease; border-color: #f87171; }
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+  }
+  .match-cell.correct { animation: popOut 0.3s ease forwards; }
+  @keyframes popOut {
+    0% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.25) rotate(8deg); opacity: 0.8; }
+    100% { transform: scale(0); opacity: 0; }
+  }
+  .match-progress {
+    height: 8px; background: rgba(255,255,255,0.08);
+    border-radius: 999px; overflow: hidden; margin-top: 6px;
+  }
+  .match-progress-fill {
+    height: 100%; background: linear-gradient(90deg, #34d399, #fbbf24);
+    width: 0%; transition: width 0.25s ease;
+  }
+
+  .clicker-area {
+    position: relative; height: 190px;
+    background: radial-gradient(circle at 50% 50%, #263149 0%, #171e2e 100%);
+    border-radius: 14px; overflow: hidden; margin-bottom: 10px;
+    border: 1px solid var(--border);
+  }
+  .clicker-item {
+    position: absolute; font-size: 28px; cursor: pointer; user-select: none;
+    transition: transform 0.1s ease; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
+    white-space: nowrap;
+  }
+  .clicker-item:active { transform: scale(1.2) rotate(6deg); }
+  .clicker-item.pop { animation: clickerPop 0.25s ease forwards; }
+  @keyframes clickerPop {
+    0% { transform: scale(1); opacity: 1; }
+    100% { transform: scale(1.6) rotate(15deg); opacity: 0; }
+  }
+  .clicker-floater {
+    position: absolute; font-size: 12px; font-weight: 800; color: #fde68a;
+    pointer-events: none; animation: floatUp 0.7s ease forwards;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+  }
+  @keyframes floatUp {
+    0% { transform: translateY(0); opacity: 1; }
+    100% { transform: translateY(-38px); opacity: 0; }
+  }
+
+  .dressup-stage {
+    position: relative; width: 160px; height: 160px; margin: 0 auto 12px;
+    border-radius: 50%; border: 2.5px solid var(--gold);
+    background: #172036; overflow: hidden;
+  }
+  .dressup-stage svg.base { width: 100%; height: 100%; display: block; }
+  .dressup-item {
+    position: absolute; font-size: 30px; cursor: pointer; user-select: none;
+    transition: transform 0.12s ease; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.6));
+  }
+  .dressup-item:active { transform: scale(1.2); }
+  .dressup-item.placed {
+    cursor: default; pointer-events: none;
+    animation: placeIn 0.3s cubic-bezier(0.22,1,0.36,1);
+  }
+  @keyframes placeIn {
+    0% { transform: scale(1.8) rotate(-15deg); opacity: 0; }
+    100% { transform: scale(1) rotate(0); opacity: 1; }
+  }
+  .dressup-tray { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 8px; }
+  .dressup-slot {
+    width: 56px; height: 56px; background: #1a2130;
+    border: 1.5px solid rgba(255,255,255,0.12); border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px; cursor: pointer;
+    transition: transform 0.12s ease, border-color 0.15s ease;
+  }
+  .dressup-slot:active { transform: scale(0.92); }
+  .dressup-slot.used { opacity: 0.25; pointer-events: none; border-color: var(--gold); }
+
+  .award-stage {
+    position: relative;
+    background: radial-gradient(circle at 50% 30%, #2a3350 0%, #141b2c 100%);
+    border: 1.5px solid rgba(229,193,88,0.6);
+    border-radius: 18px; padding: 18px 12px 14px;
+    margin-bottom: 14px; overflow: hidden; text-align: center;
+  }
+  .award-title {
+    font-size: 15px; font-weight: 800; color: var(--gold);
+    text-transform: uppercase; letter-spacing: 0.06em;
+    margin-bottom: 4px; animation: glowPulse 1.8s ease-in-out infinite;
+  }
+  @keyframes glowPulse {
+    0%,100% { text-shadow: 0 0 6px rgba(229,193,88,0.4); }
+    50% { text-shadow: 0 0 18px rgba(229,193,88,0.95); }
+  }
+  .award-sub { font-size: 12px; color: #fde68a; margin-bottom: 12px; }
+  .team-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 8px; justify-items: center;
+  }
+  .team-member {
+    width: 100%; display: flex; flex-direction: column; align-items: center;
+    opacity: 0; transform: scale(0.4) translateY(20px);
+    animation: memberPop 0.5s cubic-bezier(0.22,1,0.36,1) forwards;
+  }
+  @keyframes memberPop {
+    0% { opacity: 0; transform: scale(0.4) translateY(20px); }
+    70% { transform: scale(1.12) translateY(-4px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  .team-member svg {
+    width: 54px; height: 54px; border-radius: 50%;
+    border: 2px solid var(--gold); background: #172036; display: block;
+    box-shadow: 0 0 12px rgba(229,193,88,0.35);
+  }
+  .team-member span {
+    font-size: 9.5px; font-weight: 700; color: #fff; margin-top: 3px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
+  }
+  .confetti {
+    position: absolute; top: -10px; width: 8px; height: 8px;
+    border-radius: 2px; opacity: 0; animation: confettiFall linear forwards;
+  }
+  @keyframes confettiFall {
+    0% { opacity: 1; transform: translateY(0) rotate(0deg); }
+    100% { opacity: 0; transform: translateY(320px) rotate(540deg); }
+  }
+  .award-stats {
+    display: grid; grid-template-columns: repeat(2, 1fr);
+    gap: 8px; margin: 12px 0 4px;
+  }
+  .award-stat {
+    background: rgba(229,193,88,0.12); border: 1px solid rgba(229,193,88,0.45);
+    border-radius: 12px; padding: 8px 6px;
+    animation: statIn 0.5s ease forwards; opacity: 0;
+  }
+  @keyframes statIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .award-stat-lbl { font-size: 10px; color: var(--muted); margin-bottom: 2px; }
+  .award-stat-val { font-size: 14px; font-weight: 800; color: #fde68a; }
+  .award-badge {
+    display: inline-block; margin-top: 10px;
+    background: linear-gradient(135deg, #e5c158, #fbbf24);
+    color: #1b2232; font-size: 12px; font-weight: 800;
+    padding: 8px 18px; border-radius: 999px;
+    box-shadow: 0 6px 18px rgba(229,193,88,0.45);
+    animation: badgeBounce 1.4s ease-in-out infinite;
+  }
+  @keyframes badgeBounce {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+  }
+</style>
+</head>
+<body>
+
+<div class="snow-layer" id="snow-layer"></div>
+
+<div class="anticafe-toast" id="anticafe-toast">
+  <div class="toast-ava" id="toast-ava"></div>
+  <div class="toast-body">
+    <div class="toast-top">
+      <span class="toast-chat">💬 Чат «Антикафе»</span>
+      <button class="toast-close" onclick="hideToast()" aria-label="Закрыть">✕</button>
+    </div>
+    <div class="toast-sender" id="toast-sender"></div>
+    <div class="toast-msg" id="toast-msg"></div>
+    <div class="reactions-row" id="toast-reactions"></div>
+  </div>
+</div>
+
+<div class="mg-overlay" id="mg-overlay">
+  <div class="mg-panel">
+    <div class="mg-head">
+      <span class="mg-head-title" id="mg-title">Мини-игра</span>
+      <span class="mg-head-progress" id="mg-progress"></span>
+    </div>
+    <div class="mg-intro" id="mg-intro"></div>
+    <div class="mg-status" id="mg-status"></div>
+    <div id="mg-content"></div>
+  </div>
+</div>
+
+<div class="app">
+  <div class="garland"></div>
+  <button class="sound-btn" id="sound-toggle" onclick="toggleAudio()">
+    <span id="sound-icon">🔇</span>
+    <span id="sound-label">Звук: выкл</span>
+  </button>
+
+  <div class="hero-stage">
+    <svg class="bg-decor" viewBox="0 0 400 250" preserveAspectRatio="xMidYMid slice">
+      <path d="M-10 10 Q100 55 210 18 Q310 -10 410 35" stroke="rgba(255,255,255,0.22)" stroke-width="1.5" fill="none"/>
+      <circle cx="45" cy="28" r="4" fill="#38bdf8"/>
+      <circle cx="95" cy="36" r="4" fill="#fbbf24"/>
+      <circle cx="150" cy="30" r="4" fill="#34d399"/>
+      <circle cx="245" cy="12" r="4" fill="#f43f5e"/>
+      <circle cx="305" cy="14" r="4" fill="#fbbf24"/>
+      <circle cx="360" cy="26" r="4" fill="#38bdf8"/>
+      <circle cx="38" cy="115" r="4.5" fill="#fbbf24" opacity="0.7"/>
+      <circle cx="62" cy="185" r="3" fill="#fff" opacity="0.8"/>
+      <circle cx="88" cy="82" r="3" fill="#34d399" opacity="0.6"/>
+      <circle cx="322" cy="85" r="4" fill="#fbbf24" opacity="0.7"/>
+      <circle cx="352" cy="138" r="5" fill="#f87171" opacity="0.65"/>
+      <circle cx="332" cy="195" r="3.5" fill="#fff" opacity="0.8"/>
+      <circle cx="115" cy="215" r="2.5" fill="#94a3b8" opacity="0.6"/>
+      <circle cx="285" cy="212" r="2.5" fill="#94a3b8" opacity="0.6"/>
+    </svg>
+    <div class="portrait-ring" id="stage-avatar"></div>
+    <div class="name-ribbon" id="stage-name">Илона</div>
+  </div>
+
+  <div class="hud-row">
+    <div><div class="hud-lbl">Герой</div><div class="hud-val" id="hud-hero">Илона</div></div>
+    <div><div class="hud-lbl">Глава</div><div class="hud-val" id="hud-chapter">0 / 3</div></div>
+    <div><div class="hud-lbl">Хуман Хайп</div><div class="hud-val" id="hud-hype">20 %</div></div>
+  </div>
+
+  <div class="content">
+    <div id="screen-select" class="screen active">
+      <div class="pills-row">
+        <div class="pill pill-status" id="pill-status">Икона хайпа</div>
+        <div class="pill">HumanHelp</div>
+      </div>
+      <div class="select-label">Выберите коллегу из HumanHelp</div>
+      <div class="select-box">
+        <select id="char-select"></select>
+        <span class="select-arrow">▼</span>
+      </div>
+      <div class="quick-avatars" id="quick-grid"></div>
+      <button class="main-btn" onclick="startStory()">Начать новогоднюю смену Хуман Хайп</button>
+    </div>
+
+    <div id="screen-story" class="screen">
+      <div class="pills-row">
+        <div class="pill pill-status" id="story-pill-status">Икона хайпа</div>
+        <div class="pill">HumanHelp</div>
+      </div>
+      <div class="anticafe-card" id="anticafe-inline">
+        <div class="anticafe-ava" id="inline-ava"></div>
+        <div class="anticafe-content">
+          <div class="anticafe-header">
+            <span id="inline-sender">💬 Антикафе</span>
+            <span>поставь реакцию 👇</span>
+          </div>
+          <div class="anticafe-text" id="inline-msg"></div>
+          <div class="reactions-row" id="inline-reactions"></div>
+        </div>
+      </div>
+
+      <div class="scene-card">
+        <div class="scene-tag" id="scene-tag">Глава 1</div>
+        <div class="scene-text" id="scene-text"></div>
+        <div class="ticket-quote" id="ticket-box"></div>
+      </div>
+
+      <div id="feedback-wrap" style="display:none;">
+        <div class="feedback-box" id="feedback-text"></div>
+        <button class="main-btn" id="next-btn">Дальше →</button>
+      </div>
+
+      <div class="choices" id="choices-wrap"></div>
+      <button class="ghost-btn" onclick="backToSelect()">← Выбрать другого коллегу</button>
+    </div>
+
+    <div id="screen-end" class="screen">
+      <div class="pills-row">
+        <div class="pill pill-status" id="end-pill-status">Икона хайпа</div>
+        <div class="pill">Смена закрыта!</div>
+      </div>
+
+      <div class="award-stage" id="award-stage">
+        <div class="award-title">🏆 Награждение от Пари</div>
+        <div class="award-sub">Хайп по всем показателям • отдел HumanHelp в сборе</div>
+        <div class="team-grid" id="team-grid"></div>
+        <div class="award-stats" id="award-stats"></div>
+        <div class="award-badge" id="award-badge">🎄 Хуман Хайп 2027</div>
+      </div>
+
+      <div class="scene-card">
+        <div class="scene-tag">Итоги смены • 100% Хуман Хайп</div>
+        <div class="scene-text" id="end-text"></div>
+      </div>
+      <button class="main-btn" onclick="backToSelect()">Сыграть за другого коллегу 🎄</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ================= SNOWFLAKES =================
+function initSnow() {
+  const layer = document.getElementById('snow-layer');
+  const count = 28;
+  for (let i = 0; i < count; i++) {
+    const flake = document.createElement('div');
+    flake.className = 'snowflake';
+    flake.textContent = ['❄', '❅', '❆', '•'][Math.floor(Math.random() * 4)];
+    flake.style.left = `${Math.random() * 100}%`;
+    flake.style.fontSize = `${8 + Math.random() * 10}px`;
+    flake.style.animationDuration = `${8 + Math.random() * 8}s`;
+    flake.style.animationDelay = `${Math.random() * 10}s`;
+    flake.style.opacity = 0.25 + Math.random() * 0.4;
+    layer.appendChild(flake);
+  }
+}
+initSnow();
+
+// ================= WEB AUDIO ENGINE =================
+let audioCtx = null;
+let audioEnabled = false;
+let musicInterval = null;
+let noteIndex = 0;
+
+const festiveMelody = [
+  { f: 392.00, d: 0.45 }, { f: 523.25, d: 0.45 }, { f: 523.25, d: 0.25 },
+  { f: 587.33, d: 0.25 }, { f: 523.25, d: 0.25 }, { f: 493.88, d: 0.25 },
+  { f: 440.00, d: 0.45 }, { f: 440.00, d: 0.45 }, { f: 440.00, d: 0.45 },
+  { f: 587.33, d: 0.45 }, { f: 587.33, d: 0.25 }, { f: 659.25, d: 0.25 },
+  { f: 587.33, d: 0.25 }, { f: 523.25, d: 0.25 }, { f: 493.88, d: 0.45 },
+  { f: 392.00, d: 0.45 }, { f: 392.00, d: 0.45 }, { f: 659.25, d: 0.45 },
+  { f: 659.25, d: 0.25 }, { f: 698.46, d: 0.25 }, { f: 659.25, d: 0.25 },
+  { f: 587.33, d: 0.25 }, { f: 523.25, d: 0.45 }, { f: 440.00, d: 0.45 },
+  { f: 392.00, d: 0.25 }, { f: 392.00, d: 0.25 }, { f: 440.00, d: 0.45 },
+  { f: 587.33, d: 0.45 }, { f: 493.88, d: 0.45 }, { f: 523.25, d: 0.85 },
+  { f: 0, d: 0.65 }
+];
+
+function initAudioContext() {
+  if (!audioCtx) {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (AudioContextClass) audioCtx = new AudioContextClass();
+  }
+  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+}
+
+function updateSoundButton() {
+  const icon = document.getElementById('sound-icon');
+  const label = document.getElementById('sound-label');
+  if (audioEnabled) { icon.textContent = '🔊'; label.textContent = 'Звук: вкл'; }
+  else { icon.textContent = '🔇'; label.textContent = 'Звук: выкл'; }
+}
+
+function playMusicNote(freq, dur) {
+  if (!audioEnabled || !audioCtx || freq <= 0) return;
+  const now = audioCtx.currentTime;
+  const osc1 = audioCtx.createOscillator();
+  const osc2 = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc1.type = 'sine'; osc1.frequency.setValueAtTime(freq, now);
+  osc2.type = 'triangle'; osc2.frequency.setValueAtTime(freq * 2, now);
+  const subGain = audioCtx.createGain();
+  subGain.gain.setValueAtTime(0.14, now);
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.exponentialRampToValueAtTime(0.022, now + 0.04);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + dur + 0.45);
+  osc1.connect(gain); osc2.connect(subGain); subGain.connect(gain); gain.connect(audioCtx.destination);
+  osc1.start(now); osc2.start(now);
+  osc1.stop(now + dur + 0.5); osc2.stop(now + dur + 0.5);
+}
+
+function startBackgroundMusic() {
+  if (musicInterval) return;
+  const step = () => {
+    if (!audioEnabled) { musicInterval = null; return; }
+    const note = festiveMelody[noteIndex];
+    playMusicNote(note.f, note.d);
+    noteIndex = (noteIndex + 1) % festiveMelody.length;
+    musicInterval = setTimeout(step, note.d * 1000);
+  };
+  step();
+}
+
+function stopBackgroundMusic() {
+  if (musicInterval) { clearTimeout(musicInterval); musicInterval = null; }
+}
+
+function playNotificationSound() {
+  if (!audioEnabled) return;
+  initAudioContext();
+  if (!audioCtx) return;
+  const now = audioCtx.currentTime;
+  const notes = [587.33, 880.00];
+  notes.forEach((freq, idx) => {
+    const startTime = now + idx * 0.08;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, startTime);
+    osc.frequency.exponentialRampToValueAtTime(freq * 1.01, startTime + 0.13);
+    gain.gain.setValueAtTime(0.0001, startTime);
+    gain.gain.exponentialRampToValueAtTime(0.05, startTime + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.22);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(startTime); osc.stop(startTime + 0.24);
+  });
+}
+
+function playSoftClickSound(pitchMultiplier = 1) {
+  if (!audioEnabled) return;
+  initAudioContext();
+  if (!audioCtx) return;
+  const now = audioCtx.currentTime;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = 'sine';
+  const baseFreq = 520 * pitchMultiplier;
+  osc.frequency.setValueAtTime(baseFreq, now);
+  osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.35, now + 0.045);
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.exponentialRampToValueAtTime(0.04, now + 0.008);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.075);
+  osc.connect(gain); gain.connect(audioCtx.destination);
+  osc.start(now); osc.stop(now + 0.08);
+}
+
+function playGiggleSound() {
+  if (!audioEnabled) return;
+  initAudioContext();
+  if (!audioCtx) return;
+  const now = audioCtx.currentTime;
+  for (let i = 0; i < 3; i++) {
+    const t = now + i * 0.09;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(700 + i * 120, t);
+    osc.frequency.exponentialRampToValueAtTime(1000 + i * 150, t + 0.06);
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(0.05, t + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.08);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(t); osc.stop(t + 0.09);
+  }
+}
+
+function playNomSound() {
+  if (!audioEnabled) return;
+  initAudioContext();
+  if (!audioCtx) return;
+  const now = audioCtx.currentTime;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = 'square';
+  osc.frequency.setValueAtTime(180, now);
+  osc.frequency.exponentialRampToValueAtTime(90, now + 0.12);
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.exponentialRampToValueAtTime(0.06, now + 0.01);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
+  osc.connect(gain); gain.connect(audioCtx.destination);
+  osc.start(now); osc.stop(now + 0.18);
+}
+
+function playDingSound() {
+  if (!audioEnabled) return;
+  initAudioContext();
+  if (!audioCtx) return;
+  const now = audioCtx.currentTime;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(1320, now);
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.exponentialRampToValueAtTime(0.05, now + 0.01);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.3);
+  osc.connect(gain); gain.connect(audioCtx.destination);
+  osc.start(now); osc.stop(now + 0.32);
+}
+
+document.addEventListener('click', (e) => {
+  const target = e.target.closest('button, .mini-pick, select, .match-cell, .clicker-item, .dressup-slot');
+  if (!target || target.id === 'sound-toggle') return;
+  if (target.classList.contains('react-btn')) playSoftClickSound(1.25);
+  else playSoftClickSound(1.0);
+});
+
+// ================= АВТОВКЛЮЧЕНИЕ ЗВУКА ПРИ ПЕРВОМ КЛИКЕ =================
+let firstInteractionDone = false;
+function handleFirstInteraction() {
+  if (firstInteractionDone) return;
+  firstInteractionDone = true;
+  if (!audioEnabled) {
+    audioEnabled = true;
+    initAudioContext();
+    updateSoundButton();
+    startBackgroundMusic();
+  }
+  document.removeEventListener('pointerdown', handleFirstInteraction, true);
+  document.removeEventListener('keydown', handleFirstInteraction, true);
+}
+document.addEventListener('pointerdown', handleFirstInteraction, true);
+document.addEventListener('keydown', handleFirstInteraction, true);
+
+function toggleAudio() {
+  audioEnabled = !audioEnabled;
+  if (audioEnabled) {
+    initAudioContext();
+    startBackgroundMusic();
+    playNotificationSound();
+  } else {
+    stopBackgroundMusic();
+  }
+  updateSoundButton();
+}
+
+// ================= CHARACTERS & PORTRAITS =================
+function renderPortrait(c) {
+  const skin = c.skin;
+  const hair = c.hair;
+  const subHair = c.subHair || hair;
+  const isMale = c.gender === 'm';
+  let backHair = '', bangs = '';
+
+  if (isMale) {
+    backHair = `<path d="M32 58 C30 34, 70 34, 68 58 L68 66 L32 66 Z" fill="${hair}"/>`;
+    bangs = `<path d="M32 56 C32 36, 68 36, 68 56 C65 46, 56 44, 48 48 C41 44, 35 47, 32 56 Z" fill="${hair}"/>
+      <path d="M40 46 Q46 52 53 47" stroke="${hair}" stroke-width="3.5" stroke-linecap="round" fill="none"/>`;
+  } else if (c.hairStyle === 'bob') {
+    backHair = `<path d="M27 60 C26 32, 74 32, 73 60 L75 84 C67 87, 62 85, 60 80 L40 80 C38 85, 33 87, 25 84 Z" fill="${hair}"/>`;
+    bangs = `<path d="M31 58 C32 36, 68 36, 69 58 C61 45, 52 44, 50 49 C48 44, 39 45, 31 58 Z" fill="${hair}"/>`;
+  } else if (c.hairStyle === 'medium-long') {
+    backHair = `<path d="M26 61 C25 32, 75 32, 74 61 L76 96 C68 98, 63 96, 61 92 L39 92 C37 96, 32 98, 24 96 Z" fill="${hair}"/>`;
+    bangs = `<path d="M31 58 C32 36, 68 36, 69 58 C61 45, 52 44, 50 49 C48 44, 39 45, 31 58 Z" fill="${hair}"/>`;
+  } else if (c.hairStyle === 'highlights') {
+    backHair = `<path d="M26 62 C25 32, 75 32, 74 62 L77 102 L23 102 Z" fill="${hair}"/>
+      <path d="M29 66 L36 66 L34 102 L25 102 Z" fill="${subHair}"/>
+      <path d="M64 66 L71 66 L75 102 L66 102 Z" fill="${subHair}"/>`;
+    bangs = `<path d="M31 58 C32 36, 68 36, 69 58 C61 45, 52 44, 50 49 C48 44, 39 45, 31 58 Z" fill="${hair}"/>`;
+  } else {
+    backHair = `<path d="M26 62 C25 32, 75 32, 74 62 L77 102 L23 102 Z" fill="${hair}"/>`;
+    bangs = `<path d="M31 58 C32 36, 68 36, 69 58 C61 45, 52 44, 50 49 C48 44, 39 45, 31 58 Z" fill="${hair}"/>`;
+  }
+
+  const santaHat = `
+    <g transform="translate(47, 17) rotate(16)">
+      <path d="M2 18 C6 4, 22 2, 28 15 L24 19 Z" fill="#dc2626"/>
+      <circle cx="28" cy="16" r="3.6" fill="#ffffff"/>
+      <rect x="0" y="15" width="25" height="5.5" rx="2.7" fill="#ffffff"/>
+    </g>`;
+
+  return `
+    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <rect width="100" height="100" fill="#172036"/>
+      ${backHair}
+      <circle cx="31" cy="61" r="3.6" fill="${skin}"/>
+      <circle cx="69" cy="61" r="3.6" fill="${skin}"/>
+      <rect x="44" y="75" width="12" height="13" rx="4" fill="${skin}"/>
+      <path d="M27 102 C29 87, 38 84, 50 84 C62 84, 71 87, 73 102 Z" fill="#c83232"/>
+      <rect x="32" y="42" width="36" height="37" rx="18" fill="${skin}"/>
+      <circle cx="39" cy="65" r="2.8" fill="#f43f5e" opacity="0.22"/>
+      <circle cx="61" cy="65" r="2.8" fill="#f43f5e" opacity="0.22"/>
+      <circle cx="43" cy="59" r="2.5" fill="#1e293b"/>
+      <circle cx="57" cy="59" r="2.5" fill="#1e293b"/>
+      <circle cx="43.8" cy="58.2" r="0.8" fill="#ffffff"/>
+      <circle cx="57.8" cy="58.2" r="0.8" fill="#ffffff"/>
+      <path d="M39 54.5 Q43 53 46.5 54.5" stroke="${hair}" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+      <path d="M53.5 54.5 Q57 53 61 54.5" stroke="${hair}" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+      <path d="M50 60 L49 64 L51.5 64.5" stroke="rgba(0,0,0,0.22)" stroke-width="1.3" stroke-linecap="round" fill="none"/>
+      <path d="M45.5 68.5 Q50 72.5 54.5 68.5" stroke="#9f1239" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+      ${bangs}
+      ${santaHat}
+    </svg>`;
+}
+
+const characters = [
+  { id: 'ilona', name: 'Илона', status: 'Икона хайпа', gender: 'f', skin: '#d99e73', hair: '#141417' },
+  { id: 'yulya', name: 'Юля', status: 'Изобрела хайп-кор', gender: 'f', skin: '#f6d2bc', hair: '#754c32', subHair: '#16161a', hairStyle: 'highlights' },
+  { id: 'alena', name: 'Алена', status: 'Драйв Хуман Хайпа', gender: 'f', skin: '#f7d5c0', hair: '#965132' },
+  { id: 'esya', name: 'Еся', status: 'Мисс свэг 2026', gender: 'f', skin: '#f8d7c4', hair: '#c9764b', hairStyle: 'medium-long' },
+  { id: 'veronika', name: 'Вероника', status: 'Генератор сваги', gender: 'f', skin: '#fae0d0', hair: '#ff4f1f' },
+  { id: 'sveta', name: 'Света', status: 'Королева вайба', gender: 'f', skin: '#fbe3d4', hair: '#f2d675' },
+  { id: 'olya', name: 'Оля', status: 'Генератор позитива', gender: 'f', skin: '#f5cfb8', hair: '#16161a' },
+  { id: 'sonya', name: 'Соня', status: 'Амбассадор милоты', gender: 'f', skin: '#f6d1ba', hair: '#694730' },
+  { id: 'anton', name: 'Антон', status: 'Утвердил режим хайпа на 2027', gender: 'm', skin: '#ecc0a3', hair: '#16161a' },
+  { id: 'dima', name: 'Дима', status: 'Амбассадор хайпа', gender: 'm', skin: '#f2cab0', hair: '#9c7856' },
+  { id: 'shuma', name: 'Шума', status: 'Щит от негатива', gender: 'f', skin: '#d99e73', hair: '#141417' },
+  { id: 'nastya', name: 'Настя', status: 'Хайповая кириешка', gender: 'f', skin: '#f6d2bc', hair: '#523b28', hairStyle: 'bob' },
+  { id: 'dasha', name: 'Даша', status: 'Ввела запрет на антихайп', gender: 'f', skin: '#f9dcc8', hair: '#e8c97a', hairStyle: 'medium-long' }
+];
+
+// ================= СКЛОНЕНИЕ ИМЁН =================
+// Возвращает имя в винительном падеже: «Илону», «Юлю», «Антона»
+function declineAccusative(name) {
+  if (name === 'Антон') return 'Антона';
+  if (name === 'Дима') return 'Диму';
+  if (name === 'Шума') return 'Шуму';
+  if (name.endsWith('а')) return name.slice(0, -1) + 'у';
+  if (name.endsWith('я')) return name.slice(0, -1) + 'ю';
+  return name;
+}
+
+const anticafeSequence = [
+  { id: 'anton_1', senderId: 'anton', text: 'Смурфики, как дела? И вообще, подписчики, скажите честно: как мне лучше — с зачёсом назад или набок? 💇‍♂️✨' },
+  { id: 'yulya_1', senderId: 'yulya', text: 'Вероника и Настя опять балуются в рабочее время 😏✨💅' },
+  { id: 'veronika_1', senderId: 'veronika', text: 'Ой, Юля, мы не балуемся, мы наводим новогоднюю свагу в чатике 💃🔥' },
+  { id: 'esya_1', senderId: 'esya', text: 'Девочки, у меня уже мандаринки кончились, кто-нибудь принесёт ещё? 🍊😅' },
+  { id: 'sveta_1', senderId: 'sveta', text: 'Еся, держи виртуальный мандаринчик — заряд хайпа гарантирован 🍊✨' },
+  { id: 'ilona_1', senderId: 'ilona', text: '[мем_с_котом_в_очках.jpg] Антон, мы тут вообще-то не работаем, чисто прохлаждаемся и мандарины чистим 😎🍊' },
+  { id: 'dima_1', senderId: 'dima', text: 'Сидим работаем, никаких антихайпов! Только лютый движ 🔥💪' },
+  { id: 'shuma_1', senderId: 'shuma', text: 'Любой негатив сегодня отлетает от нашего щита обратно в 2026-й 🛡️✨' },
+  { id: 'olya_1', senderId: 'olya', text: 'Ребят, держимся, до оливье осталось совсем чуть-чуть, лучи позитива всем! ✨🥂' },
+  { id: 'sonya_1', senderId: 'sonya', text: 'Скинула в чат мем про новогоднего котика, гляньте срочно, я не могу 🥺🐱🎄' }
+];
+
+let sequenceIndex = 0;
+const reactionEmojis = ['😂', '🔥', '❤️', '🥂'];
+
+const chapters = [
+  {
+    tag: 'Глава 1 из 3 • Хроно-эксперт с форума',
+    minigame: 'match3',
+    buildText: (c) => `
+      <p>31 декабря, вечер в разгаре. В офисе пахнет мандаринами, а <strong>${c.name}</strong> (${c.status}) открывает ветку на форуме бетторов.</p>
+      <p>Там местный философ на полном серьёзе доказывает, что весь мировой футбол и ваши расчёты живут в неправильном измерении!</p>
+    `,
+    source: 'Форум • Ветка «Критические баги мироздания»',
+    ticket: '«Вы чё там, бляха-муха, вообще с катушек слетели?! Гол забили на 0:42 — это, мать его, НУЛЕВАЯ минута! Какая нахрен первая?! В программировании массивы с нуля идут, и футбол с нуля должен идти! Верните бабки за тотал 0-й минуты, мамкины математики!!»',
+    choices: [
+      {
+        text: '🤓 Нарисовать на пальцах схему таймера «0:00 — 0:59 = 1-я минута» и предложить ему в 2027-м отпраздновать Новый год 30 декабря в 23:59.',
+        hype: +30,
+        feedback: 'Весь форум лёг от смеха! Автор поста написал: «Бля, про 30 декабря аргумент железный, снимаю шляпу, с наступающим!» и залайкал ответ.'
+      },
+      {
+        text: '🔥 Официально от лица HumanHelp наградить его званием «Почётный академик нулевой минуты» и выдать утешительный новогодний стикерпак.',
+        hype: +25,
+        feedback: 'Клиент расплылся в улыбке: «Ладно, черти, красиво стелете! В 2027-м ставлю только с 1-й минуты (то есть со второй, ну вы поняли)».'
+      }
+    ]
+  },
+  {
+    tag: 'Глава 2 из 3 • Драма «минус 2 ляма» и добрый оператор',
+    minigame: 'clicker',
+    buildText: (c) => `
+      <p>В рабочий чат HumanHelp прилетает передача от оператора СП. Клиент угрожает удалиться, потому что ему не дали бонус.</p>
+      <p><strong>${c.name}</strong> открывает статистику: клиент минусовой по прибыли компании на <strong>2 000 000 ₽</strong>. Но у оператора СП настолько большое сердце, что он чуть ли не плачет в личке, выпрашивая для него подарочек!</p>
+    `,
+    source: 'Внутренний чат • Передача от оператора СП',
+    ticket: '«Ребят, ну пожааалуйста 🥺 Ну дайте ему хоть маленький фрибетик на Новый год! Я понимаю, что он нас на 2 ляма раздел, но он так грустно вздыхал в чате, мне его прям до слёз жалко, у меня сердце разрывается!! 🙏💔»',
+    choices: [
+      {
+        text: '😂 Выдать бонус не клиенту, а самому оператору — за номинацию «Самое доброе сердце 2026», а клиенту красиво отказать с пожеланием счастья в 2027-м.',
+        hype: +30,
+        feedback: 'Оператор в восторге вытер слёзы и пошёл пить какао с зефирками, а клиент передумал удаляться и сказал, что просто проверял вас на прочность!'
+      },
+      {
+        text: '🎭 Сказать оператору: «Скидываемся из твоей премии на 2 миллиона?» — и провести мастер-класс, как отказать минусовому игроку так, чтобы он ушёл счастливым.',
+        hype: +25,
+        feedback: 'Оператор мгновенно протрезвел от жалости («Не-не, из моей не надо!»), а клиент получил настолько душевное прощальное письмо, что остался с нами!'
+      }
+    ]
+  },
+  {
+    tag: 'Глава 3 из 3 • Атака новогодних открыток на СММ',
+    minigame: 'dressup',
+    buildText: (c) => `
+      <p>В СП сильная нагрузка, и нас попросили зайти на <strong>СММ</strong> разгрести завал. <strong>${c.name}</strong> открывает входящие — а там не жалобы на выплаты...</p>
+      <p>Один сверхактивный клиент создал целую армию мультиаккаунтов и заспамил все чаты мерцающими открытками с котиками, баянистыми видосами про Деда Мороза и голосовыми с тостами!</p>
+    `,
+    source: 'СММ • 47 сообщений с разных аккаунтов одного фаната',
+    ticket: '«С НАСТУПАЮЩИМ РОДНЫЕ!! 🎄🥂🐅 [видео_дед_мороз_танцует_стриптиз.mp4] [мерцающая_открытка_счастья_здоровья.gif] ЭТО Я С НОВОГО АККА ПИШУ ЧТОБ ТОЧНО ДОШЛО!!»',
+    choices: [
+      {
+        text: '🪩 Собрать все его 47 открыток в единый мега-коллаж, присвоить ему титул «Главный Дед Мороз СММ» и забанить 46 клонов с почётом.',
+        hype: +20,
+        feedback: 'Клиент расчувствовался: «Я знал, что вы оцените мой креатив! Больше твинков не делаю, буду поздравлять с основы!» СММ спасён!'
+      },
+      {
+        text: '🤣 Ответить ему с каждого из его аккаунтов одинаковой гифкой с танцующим мандарином, пока он сам не сдастся от такого уровня хайпа.',
+        hype: +20,
+        feedback: 'На 15-м аккаунте клиент сдался: «Всё-всё, Хуман Хайп переиграл и уничтожил, ухожу резать салаты!» Очередь очищена!'
+      }
+    ]
+  }
+];
+
+let current = characters[0];
+let chapterIdx = 0;
+let hype = 20;
+let pickedReaction = null;
+let toastTimer = null;
+let chatInterval = null;
+let isMinigameOpen = false;
+let pendingChoice = null;
+
+const selectEl = document.getElementById('char-select');
+const quickGrid = document.getElementById('quick-grid');
+
+function getQuickOrder() {
+  const order = characters.map((_, i) => i);
+  const dashaIdx = characters.findIndex(c => c.id === 'dasha');
+  const withoutDasha = order.filter(i => i !== dashaIdx);
+  const insertPos = Math.max(0, withoutDasha.length - 2);
+  withoutDasha.splice(insertPos, 0, dashaIdx);
+  return withoutDasha;
+}
+
+const quickOrder = getQuickOrder();
+
+characters.forEach((c, idx) => {
+  const opt = document.createElement('option');
+  opt.value = idx;
+  opt.textContent = c.name;
+  selectEl.appendChild(opt);
+});
+
+quickOrder.forEach((idx) => {
+  const c = characters[idx];
+  const item = document.createElement('div');
+  item.className = 'mini-pick' + (idx === 0 ? ' active' : '');
+  item.id = 'mini-' + idx;
+  item.innerHTML = `${renderPortrait(c)}<span>${c.name}</span>`;
+  item.onclick = () => selectCharacter(idx);
+  quickGrid.appendChild(item);
+});
+
+selectEl.addEventListener('change', (e) => {
+  selectCharacter(parseInt(e.target.value, 10));
+});
+
+function selectCharacter(idx) {
+  current = characters[idx];
+  selectEl.value = idx;
+  document.querySelectorAll('.mini-pick').forEach(el => el.classList.remove('active'));
+  const activeMini = document.getElementById('mini-' + idx);
+  if (activeMini) activeMini.classList.add('active');
+  document.getElementById('stage-avatar').innerHTML = renderPortrait(current);
+  document.getElementById('stage-name').textContent = current.name;
+  document.getElementById('hud-hero').textContent = current.name;
+  document.getElementById('pill-status').textContent = current.status;
+  document.getElementById('story-pill-status').textContent = current.status;
+  document.getElementById('end-pill-status').textContent = current.status;
+}
+
+function getNextAnticafeMessage() {
+  const msg = anticafeSequence[sequenceIndex];
+  sequenceIndex = (sequenceIndex + 1) % anticafeSequence.length;
+  const senderObj = characters.find(ch => ch.id === msg.senderId) || characters[0];
+  return { id: msg.id, sender: senderObj, text: msg.text };
+}
+
+function renderReactionButtons(containerId) {
+  const container = document.getElementById(containerId);
+  container.innerHTML = '';
+  reactionEmojis.forEach(emoji => {
+    const btn = document.createElement('button');
+    btn.className = 'react-btn' + (pickedReaction === emoji ? ' picked' : '');
+    btn.innerHTML = `${emoji}${pickedReaction === emoji ? ' <span>1</span>' : ''}`;
+    btn.onclick = (e) => {
+      e.stopPropagation();
+      pickedReaction = (pickedReaction === emoji) ? null : emoji;
+      renderReactionButtons('toast-reactions');
+      renderReactionButtons('inline-reactions');
+    };
+    container.appendChild(btn);
+  });
+}
+
+function triggerAnticafePing() {
+  if (isMinigameOpen) return;
+  const ping = getNextAnticafeMessage();
+  pickedReaction = null;
+
+  document.getElementById('inline-ava').innerHTML = renderPortrait(ping.sender);
+  document.getElementById('inline-sender').textContent = `💬 Антикафе • ${ping.sender.name}`;
+  document.getElementById('inline-msg').textContent = ping.text;
+  renderReactionButtons('inline-reactions');
+
+  document.getElementById('toast-ava').innerHTML = renderPortrait(ping.sender);
+  document.getElementById('toast-sender').textContent = ping.sender.name;
+  document.getElementById('toast-msg').textContent = ping.text;
+  renderReactionButtons('toast-reactions');
+
+  const toast = document.getElementById('anticafe-toast');
+  toast.classList.add('show');
+  playNotificationSound();
+
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('show'), 8500);
+}
+
+function startFrequentChatStream() {
+  stopFrequentChatStream();
+  chatInterval = setInterval(() => {
+    if (isMinigameOpen) return;
+    const storyActive = document.getElementById('screen-story').classList.contains('active');
+    const mgOpen = document.getElementById('mg-overlay').classList.contains('show');
+    const fbOpen = document.getElementById('fb-overlay') && document.getElementById('fb-overlay').classList.contains('show');
+    if (storyActive && !mgOpen && !fbOpen) triggerAnticafePing();
+  }, 11000);
+}
+
+function stopFrequentChatStream() {
+  if (chatInterval) { clearInterval(chatInterval); chatInterval = null; }
+}
+
+function hideToast() {
+  document.getElementById('anticafe-toast').classList.remove('show');
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function startStory() {
+  chapterIdx = 0;
+  hype = 20;
+  sequenceIndex = 0;
+  pendingChoice = null;
+  updateHud();
+  renderChapter();
+  showScreen('screen-story');
+  startFrequentChatStream();
+}
+
+function updateHud() {
+  document.getElementById('hud-chapter').textContent = `${chapterIdx} / 3`;
+  document.getElementById('hud-hype').textContent = `${hype} %`;
+}
+
+// ================= MINI-GAMES =================
+const mgOverlay = document.getElementById('mg-overlay');
+const mgTitle = document.getElementById('mg-title');
+const mgProgress = document.getElementById('mg-progress');
+const mgIntro = document.getElementById('mg-intro');
+const mgStatus = document.getElementById('mg-status');
+const mgContent = document.getElementById('mg-content');
+
+function openMinigameOverlay() {
+  isMinigameOpen = true;
+  mgOverlay.classList.add('show');
+  hideToast();
+  stopFrequentChatStream();
+  if (toastTimer) { clearTimeout(toastTimer); toastTimer = null; }
+}
+
+function closeMinigameOverlay() {
+  isMinigameOpen = false;
+  mgOverlay.classList.remove('show');
+  if (document.getElementById('screen-story').classList.contains('active')) {
+    startFrequentChatStream();
+  }
+}
+
+function completeMinigame() {
+  closeMinigameOverlay();
+  playDingSound();
+  if (pendingChoice) {
+    const choice = pendingChoice;
+    pendingChoice = null;
+    showFeedbackOverlay(choice);
+  }
+}
+
+// --- Игра 1: «Собери аргументы в голове» (найди себя среди голов) ---
+function runMatch3() {
+  mgTitle.textContent = '🧠 Собери аргументы в голове';
+  mgIntro.textContent = `Просто найди ${declineAccusative(current.name)} среди чужих голов и нажми на неё. Собери 5 правильных голов, чтобы сформировать аргументы для ответа на форму!`;
+  mgStatus.textContent = 'Ищем именно свою голову — не перепутай!';
+  mgProgress.textContent = '0 / 5';
+
+  const cols = 4, rows = 4;
+  const falseTypes = ['ilona', 'yulya', 'veronika', 'esya', 'sveta', 'olya', 'sonya', 'anton', 'dima', 'shuma', 'nastya', 'dasha', 'alena'];
+  const portraits = {};
+  characters.forEach(c => portraits[c.id] = renderPortrait(c));
+
+  let grid = [];
+  let cleared = 0;
+  const targetCleared = 5;
+
+  function randomFalseType() {
+    const pool = falseTypes.filter(t => t !== current.id);
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+
+  function initGrid() {
+    grid = [];
+    const totalCells = cols * rows;
+    const targetCount = 2 + Math.floor(Math.random() * 2);
+    const positions = new Set();
+    while (positions.size < targetCount) {
+      positions.add(Math.floor(Math.random() * totalCells));
+    }
+    let idx = 0;
+    for (let r = 0; r < rows; r++) {
+      grid.push([]);
+      for (let c = 0; c < cols; c++) {
+        if (positions.has(idx)) grid[r].push(current.id);
+        else grid[r].push(randomFalseType());
+        idx++;
+      }
+    }
+  }
+
+  function render() {
+    mgContent.innerHTML = '';
+    const gridEl = document.createElement('div');
+    gridEl.className = 'match-grid';
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const cell = document.createElement('div');
+        cell.className = 'match-cell';
+        cell.innerHTML = portraits[grid[r][c]];
+        cell.onclick = () => onCellClick(r, c, cell);
+        gridEl.appendChild(cell);
+      }
+    }
+    mgContent.appendChild(gridEl);
+    const prog = document.createElement('div');
+    prog.className = 'match-progress';
+    const fill = document.createElement('div');
+    fill.className = 'match-progress-fill';
+    fill.style.width = `${(cleared / targetCleared) * 100}%`;
+    prog.appendChild(fill);
+    mgContent.appendChild(prog);
+  }
+
+  function onCellClick(r, c, cellEl) {
+    if (cleared >= targetCleared) return;
+    if (grid[r][c] === current.id) {
+      cellEl.classList.add('correct');
+      cleared++;
+      playNomSound();
+      playGiggleSound();
+      mgProgress.textContent = `${cleared} / ${targetCleared}`;
+      mgStatus.textContent = cleared >= targetCleared
+        ? 'Аргументы собраны!'
+        : `Найдено своих голов: ${cleared} из ${targetCleared}`;
+      setTimeout(() => {
+        if (cleared >= targetCleared) {
+          setTimeout(() => completeMinigame(), 300);
+        } else {
+          initGrid();
+          render();
+        }
+      }, 320);
+    } else {
+      cellEl.classList.add('wrong');
+      playSoftClickSound(0.6);
+      setTimeout(() => cellEl.classList.remove('wrong'), 320);
+    }
+  }
+
+  initGrid();
+  render();
+}
+
+// --- Игра 2: «Приготовь какао с зефирками для успокоения оператора» ---
+function runClicker() {
+  mgTitle.textContent = '☕ Какао с зефирками для оператора';
+  mgIntro.textContent = 'Оператор в слезах! Кликай по ингредиентам и собери 15 элементов какао, чтобы успокоить его.';
+  mgStatus.textContent = 'Кликай по ингредиентам!';
+  mgProgress.textContent = '0 / 15';
+
+  const area = document.createElement('div');
+  area.className = 'clicker-area';
+  mgContent.appendChild(area);
+
+  const items = ['🍫', '🥛', '🍬', '🧁', '🍯', '🌰', '🍪', '🥄'];
+  const target = 15;
+  let score = 0;
+  let spawnTimer = null;
+
+  function spawnItem() {
+    if (score >= target) return;
+    const el = document.createElement('div');
+    el.className = 'clicker-item';
+    el.textContent = items[Math.floor(Math.random() * items.length)];
+    el.style.left = `${10 + Math.random() * 75}%`;
+    el.style.top = `${10 + Math.random() * 70}%`;
+    el.onclick = (e) => {
+      e.stopPropagation();
+      if (el.classList.contains('pop')) return;
+      el.classList.add('pop');
+      score++;
+      playNomSound();
+      playGiggleSound();
+      mgProgress.textContent = `${score} / ${target}`;
+      mgStatus.textContent = score >= target
+        ? 'Какао готово! Оператор успокоен!'
+        : `Собрано ингредиентов: ${score} из ${target}`;
+      const float = document.createElement('div');
+      float.className = 'clicker-floater';
+      float.textContent = '+1 ингредиент';
+      float.style.left = el.style.left;
+      float.style.top = el.style.top;
+      area.appendChild(float);
+      setTimeout(() => float.remove(), 700);
+      setTimeout(() => el.remove(), 260);
+      if (score >= target) {
+        if (spawnTimer) clearInterval(spawnTimer);
+        setTimeout(() => completeMinigame(), 400);
+      }
+    };
+    area.appendChild(el);
+    setTimeout(() => { if (el.parentNode) el.remove(); }, 2200);
+  }
+
+  spawnTimer = setInterval(spawnItem, 550);
+  for (let i = 0; i < 3; i++) setTimeout(spawnItem, i * 200);
+}
+
+// --- Игра 3: Одевалка ---
+function runDressup() {
+  mgTitle.textContent = '🎅 Одевалка: новогодний стиль';
+  mgIntro.textContent = `Наряди ${declineAccusative(current.name)} в новогодний стиль — нажми на предметы, чтобы надеть их.`;
+  mgStatus.textContent = 'Нажми на предметы, чтобы надеть их!';
+  mgProgress.textContent = '0 / 4';
+
+  const stage = document.createElement('div');
+  stage.className = 'dressup-stage';
+  stage.innerHTML = `<svg class="base" viewBox="0 0 100 100">${renderPortrait(current).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg>`;
+  mgContent.appendChild(stage);
+
+  const tray = document.createElement('div');
+  tray.className = 'dressup-tray';
+  mgContent.appendChild(tray);
+
+  const items = [
+    { emoji: '🎅', left: '50%', top: '8%', label: 'шапка' },
+    { emoji: '🧣', left: '50%', top: '78%', label: 'шарф' },
+    { emoji: '✨', left: '22%', top: '30%', label: 'гирлянда' },
+    { emoji: '🎊', left: '78%', top: '30%', label: 'мишура' }
+  ];
+  const target = items.length;
+  let placed = 0;
+
+  items.forEach((item) => {
+    const slot = document.createElement('div');
+    slot.className = 'dressup-slot';
+    slot.textContent = item.emoji;
+    slot.onclick = () => {
+      if (slot.classList.contains('used')) return;
+      slot.classList.add('used');
+      placed++;
+      playDingSound();
+      playGiggleSound();
+      mgProgress.textContent = `${placed} / ${target}`;
+      mgStatus.textContent = placed >= target
+        ? 'Новогодний образ готов!'
+        : `Надето предметов: ${placed} из ${target}`;
+      const el = document.createElement('div');
+      el.className = 'dressup-item placed';
+      el.textContent = item.emoji;
+      el.style.left = item.left;
+      el.style.top = item.top;
+      el.style.transform = 'translate(-50%, -50%)';
+      stage.appendChild(el);
+      if (placed >= target) {
+        setTimeout(() => completeMinigame(), 400);
+      }
+    };
+    tray.appendChild(slot);
+  });
+}
+
+function startMinigame(type) {
+  openMinigameOverlay();
+  mgContent.innerHTML = '';
+  if (type === 'match3') runMatch3();
+  else if (type === 'clicker') runClicker();
+  else if (type === 'dressup') runDressup();
+}
+
+// ================= STORY FLOW =================
+function renderChapterChoices() {
+  const ch = chapters[chapterIdx];
+  const choicesWrap = document.getElementById('choices-wrap');
+  choicesWrap.style.display = 'flex';
+  choicesWrap.innerHTML = '';
+  ch.choices.forEach(choice => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.textContent = choice.text;
+    btn.onclick = () => chooseOption(choice);
+    choicesWrap.appendChild(btn);
+  });
+}
+
+function renderChapter() {
+  const ch = chapters[chapterIdx];
+  document.getElementById('hud-chapter').textContent = `${chapterIdx + 1} / 3`;
+  document.getElementById('scene-tag').textContent = ch.tag;
+  document.getElementById('scene-text').innerHTML = ch.buildText(current);
+
+  const ticketBox = document.getElementById('ticket-box');
+  ticketBox.innerHTML = `<span class="ticket-src">${ch.source}</span><em>${ch.ticket}</em>`;
+
+  document.getElementById('feedback-wrap').style.display = 'none';
+
+  renderChapterChoices();
+
+  triggerAnticafePing();
+}
+
+function chooseOption(choice) {
+  hype = Math.min(100, hype + choice.hype);
+  document.getElementById('hud-hype').textContent = `${hype} %`;
+
+  document.getElementById('choices-wrap').style.display = 'none';
+  document.getElementById('feedback-wrap').style.display = 'none';
+
+  pendingChoice = choice;
+
+  const ch = chapters[chapterIdx];
+  if (ch.minigame) {
+    setTimeout(() => startMinigame(ch.minigame), 250);
+  } else {
+    showFeedbackOverlay(choice);
+  }
+}
+
+// ================= ФИДБЕК-ОВЕРЛЕЙ ПОСЛЕ МИНИ-ИГРЫ =================
+function showFeedbackOverlay(choice) {
+  let fbOverlay = document.getElementById('fb-overlay');
+  if (!fbOverlay) {
+    fbOverlay = document.createElement('div');
+    fbOverlay.id = 'fb-overlay';
+    fbOverlay.className = 'mg-overlay';
+    fbOverlay.innerHTML = `
+      <div class="mg-panel">
+        <div class="mg-head">
+          <span class="mg-head-title">✅ Результат тикета</span>
+        </div>
+        <div class="feedback-box" id="fb-overlay-text"></div>
+        <button class="main-btn" id="fb-overlay-next">Дальше →</button>
+      </div>
+    `;
+    document.body.appendChild(fbOverlay);
+  }
+  const overlay = fbOverlay;
+  const textEl = document.getElementById('fb-overlay-text');
+  const nextBtn = document.getElementById('fb-overlay-next');
+
+  textEl.textContent = choice.feedback;
+  nextBtn.textContent = chapterIdx < chapters.length - 1 ? 'Следующая глава →' : 'Завершить смену 🎄';
+
+  nextBtn.onclick = () => {
+    overlay.classList.remove('show');
+    chapterIdx++;
+    if (chapterIdx < chapters.length) {
+      renderChapter();
+      startFrequentChatStream();
+    } else {
+      finishStory();
+    }
+  };
+
+  overlay.classList.add('show');
+  stopFrequentChatStream();
+  hideToast();
+  playDingSound();
+}
+
+function finishStory() {
+  stopFrequentChatStream();
+  hideToast();
+  document.getElementById('hud-chapter').textContent = '3 / 3';
+  document.getElementById('hud-hype').textContent = '100 %';
+  document.getElementById('end-text').innerHTML = `
+    <p><strong>${current.name}</strong> (${current.status}), новогодняя смена отдела <strong>HumanHelp («Хуман Хайп»)</strong> закрыта легендарно!</p>
+    <p>Академик «нулевой минуты» на форуме просвещён, сердобольный оператор спасён от разорения, 47 новогодних открыток в СММ отбиты, а флуд в чате <strong>«Антикафе»</strong> не помешал сделать результат!</p>
+    <p>С наступающим <strong>2027 годом</strong>! Пусть в новом году будет море хайпа, адекватных тикетов и крутых бонусов! 🥂✨</p>
+  `;
+  renderAwardScreen();
+  showScreen('screen-end');
+}
+
+function renderAwardScreen() {
+  const teamGrid = document.getElementById('team-grid');
+  teamGrid.innerHTML = '';
+  characters.forEach((c, idx) => {
+    const member = document.createElement('div');
+    member.className = 'team-member';
+    member.style.animationDelay = `${idx * 0.08}s`;
+    member.innerHTML = `${renderPortrait(c)}<span>${c.name}</span>`;
+    teamGrid.appendChild(member);
+  });
+
+  const stats = document.getElementById('award-stats');
+  stats.innerHTML = '';
+  const statData = [
+    { lbl: 'Хуман Хайп', val: '100%' },
+    { lbl: 'Тикетов закрыто', val: '3 / 3' },
+    { lbl: 'Настроение отдела', val: 'Максимум' },
+    { lbl: 'Антихайп', val: '0%' }
+  ];
+  statData.forEach((s, idx) => {
+    const div = document.createElement('div');
+    div.className = 'award-stat';
+    div.style.animationDelay = `${0.6 + idx * 0.15}s`;
+    div.innerHTML = `<div class="award-stat-lbl">${s.lbl}</div><div class="award-stat-val">${s.val}</div>`;
+    stats.appendChild(div);
+  });
+
+  const stage = document.getElementById('award-stage');
+  stage.querySelectorAll('.confetti').forEach(el => el.remove());
+  for (let i = 0; i < 40; i++) {
+    const conf = document.createElement('div');
+    conf.className = 'confetti';
+    conf.style.left = `${Math.random() * 100}%`;
+    conf.style.background = ['#f87171', '#fbbf24', '#34d399', '#38bdf8', '#e5c158', '#f472b6'][Math.floor(Math.random() * 6)];
+    conf.style.animationDuration = `${1.8 + Math.random() * 1.5}s`;
+    conf.style.animationDelay = `${Math.random() * 1.2}s`;
+    conf.style.width = `${5 + Math.random() * 6}px`;
+    conf.style.height = `${5 + Math.random() * 6}px`;
+    stage.appendChild(conf);
+  }
+
+  playDingSound();
+}
+
+function backToSelect() {
+  stopFrequentChatStream();
+  hideToast();
+  isMinigameOpen = false;
+  pendingChoice = null;
+  const fbOverlay = document.getElementById('fb-overlay');
+  if (fbOverlay) fbOverlay.classList.remove('show');
+  closeMinigameOverlay();
+  chapterIdx = 0;
+  hype = 20;
+  updateHud();
+  showScreen('screen-select');
+}
+
+selectCharacter(0);
+</script>
+</body>
+</html>
